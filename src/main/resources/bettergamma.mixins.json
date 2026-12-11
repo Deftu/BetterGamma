@@ -3,6 +3,7 @@
   "compatibilityLevel": "${java}",
   "minVersion": "0.8",
   "package": "dev.deftu.bettergamma.mixin",
+  "plugin": "dev.deftu.bettergamma.mixin.BetterGammaMixinPlugin",
   "injectors": {
     "defaultRequire": 1
   },

@@ -82,13 +82,41 @@ object BetterGammaConfig : KtConfig("bettergamma.json", BetterGamma.NAME, Catego
         subcategory = "Keybinds",
     )
 
+    //? if <1.9 {
+    /*var fasterBlockUpdates by switch(
+        name = "Faster block updates",
+        def = true,
+        description = "While fullbright is fully on, skips the light recalculation the game does when a block changes, which removes most of the stutter from placing and breaking blocks. The light is fixed up when fullbright turns off.",
+        category = GENERAL,
+        subcategory = "Performance",
+    )
+    *///?}
+
+    val importPolyFullBright by button(
+        name = "PolyFullBright",
+        text = "Import",
+        description = "Replaces these settings with your PolyFullBright ones.",
+        category = GENERAL,
+        subcategory = "Import settings",
+    ) { BetterGamma.importFrom(ConfigImport.Source.POLYFULLBRIGHT) }
+
+    val importGammaUtils by button(
+        name = "Gamma Utils",
+        text = "Import",
+        description = "Replaces these settings with your Gamma Utils ones, including the toggle key.",
+        category = GENERAL,
+        subcategory = "Import settings",
+    ) { BetterGamma.importFrom(ConfigImport.Source.GAMMA_UTILS) }
+
     init {
         hideIf(::fadeDuration) { !smoothFade }
         hideIf(::fadeEasing) { !smoothFade }
+        hideIf(::importPolyFullBright) { !ConfigImport.Source.POLYFULLBRIGHT.isAvailable }
+        hideIf(::importGammaUtils) { !ConfigImport.Source.GAMMA_UTILS.isAvailable }
         addCallback(::smoothFade) { refreshHidden(); false }
     }
 
-    private fun refreshHidden() {
+    fun refreshHidden() {
         tree?.map?.values?.forEach { (it as? Property<*>)?.revaluateDisplay() }
     }
 }

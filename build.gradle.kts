@@ -98,6 +98,13 @@ dependencies {
     }
 }
 
+configurations.runtimeClasspath {
+    exclude(group = "org.jetbrains.skiko")
+    for (module in arrayOf("ui", "ui-desktop", "ui-skiko", "ui-skiko-desktop")) {
+        exclude(group = "org.jetbrains.compose.ui", module = module)
+    }
+}
+
 loom {
     fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
 

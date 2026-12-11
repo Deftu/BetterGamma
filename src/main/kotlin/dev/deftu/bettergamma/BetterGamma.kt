@@ -2,16 +2,25 @@ package dev.deftu.bettergamma
 
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import dev.deftu.bettergamma.config.BetterGammaConfig
+import dev.deftu.bettergamma.config.ConfigImport
 import dev.deftu.bettergamma.config.LegacyConfigMigration
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import org.polyfrost.oneconfig.api.commands.v1.CommandManager
+import org.polyfrost.oneconfig.api.event.v1.EventDelay
+import org.polyfrost.oneconfig.api.event.v1.EventManager
+import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications
+import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPages
+//? if <1.9 {
+/*import dev.deftu.bettergamma.legacy.LegacyLight
+import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
+*///?}
 
 object BetterGamma : ClientModInitializer {
     const val NAME = "@MOD_NAME@"
@@ -23,9 +32,17 @@ object BetterGamma : ClientModInitializer {
     val LOGGER: Logger = LogManager.getLogger(NAME)
 
     override fun onInitializeClient() {
+        val firstLaunch = ConfigImport.isFirstLaunch()
         BetterGammaConfig.preload()
-        LegacyConfigMigration.run()
+        val migrated = LegacyConfigMigration.run()
+        if (firstLaunch && !migrated) ConfigImport.importOnFirstLaunch()
+        warnAboutConflicts()
         registerCommands()
+
+        EventManager.register(FramebufferRenderEvent.Start::class.java) { _: FramebufferRenderEvent.Start -> FullbrightFade.update() }
+        //? if <1.9 {
+        /*EventManager.register(TickEvent.End::class.java) { _: TickEvent.End -> LegacyLight.tick() }
+        *///?}
     }
 
     /** The gamma the lightmap should use, given the one from the player's video settings */
@@ -64,6 +81,31 @@ object BetterGamma : ClientModInitializer {
         notifyChange("Brightness set to $percent%.")
     }
 
+    fun importFrom(source: ConfigImport.Source) {
+        if (ConfigImport.import(source)) {
+            BetterGammaConfig.refreshHidden()
+            Notifications.success("Settings imported", "Your fullbright settings from ${source.label} were brought over.")
+        } else {
+            Notifications.error("Couldn't import settings", "${source.label}'s settings couldn't be read. Your current settings weren't changed.")
+        }
+    }
+
+    /** Sends a notification once the game is far enough along to show it */
+    fun notifyLater(title: String, message: String, type: NotificationType = NotificationType.INFO) {
+        EventDelay.tick(20) { Notifications.send(title, message, type) }
+    }
+
+    // Both mods change the same gamma, so whichever applies last wins and the other's settings seem broken
+    private fun warnAboutConflicts() {
+        ConfigImport.Source.entries.filter { it.isInstalled }.forEach { source ->
+            notifyLater(
+                "${source.label} is also installed",
+                "${source.label} and $NAME both change your brightness and will fight over it. Remove one of them.",
+                NotificationType.WARNING,
+            )
+        }
+    }
+
     private fun notifyChange(message: String) {
         if (!BetterGammaConfig.notifyToggles) return
         val title = "Fullbright ${if (BetterGammaConfig.fullbright) "on" else "off"}"
@@ -85,6 +127,9 @@ object BetterGamma : ClientModInitializer {
                         setBrightness(IntegerArgumentType.getInteger(ctx, "percent"))
                         1
                     }))
+                .then(ConfigImport.Source.entries.fold(CommandManager.literal("import")) { node, source ->
+                    node.then(CommandManager.literal(source.commandName).executes { importFrom(source); 1 })
+                })
         )
     }
 }

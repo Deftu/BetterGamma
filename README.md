@@ -20,6 +20,8 @@ Fullbright also gives you a hidden night vision effect that only your game sees.
 
 Turning fullbright on or off fades smoothly instead of snapping, and shader packs that react to night vision fade with it.
 
+On 1.8.9, fullbright also skips the light recalculation the game does every time a block changes. That removes most of the stutter from building and mining, and BetterGamma fixes the light up when fullbright turns off. You can turn this off under Performance.
+
 ---
 
 ## How do I use it?
@@ -27,10 +29,12 @@ BetterGamma needs [OneConfig][oneconfig]. Press G to turn fullbright on or off, 
 
 You can also run `/bettergamma toggle`, or `/bettergamma brightness <0-1500>` to pick a brightness and turn it on. 100% matches the game's Bright setting.
 
+If you used PolyFullBright or Gamma Utils before, BetterGamma brings your settings over the first time it starts, including Gamma Utils' toggle key. You can import them again from the OneConfig menu, or with `/bettergamma import polyfullbright` or `/bettergamma import gammautils`. The other mod's files are left alone. Remove the old mod afterwards, since both would fight over your brightness.
+
 ---
 
 ## What versions does it support?
-Minecraft 1.21 to 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.1 to 26.3 on Fabric, and 1.8.9 on Ornithe.
+Minecraft 1.21 to 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.1 to 26.4 on Fabric, and 1.8.9 on Ornithe.
 
 ---
 

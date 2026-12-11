@@ -1,0 +1,28 @@
+//? if <1.9 {
+/*package dev.deftu.bettergamma.mixin;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import dev.deftu.bettergamma.legacy.LegacyLight;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.WorldChunk;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
+/^*
+ * Holds back sky light fixes after the heightmap changes. The pass clears its pending flags even when the light update
+ * is skipped, so it has to wait as a whole until fullbright turns off.
+ ^/
+@Mixin(WorldChunk.class)
+public class LegacyChunkLightMixin {
+    @Shadow
+    @Final
+    private World world;
+
+    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/WorldChunk;lightGaps(Z)V"))
+    private boolean bettergamma$deferSkyGaps(WorldChunk chunk, boolean onlyOne) {
+        return !LegacyLight.shouldSkip(this.world);
+    }
+}
+*///?}

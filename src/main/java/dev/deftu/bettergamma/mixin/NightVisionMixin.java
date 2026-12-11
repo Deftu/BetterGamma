@@ -1,5 +1,7 @@
 package dev.deftu.bettergamma.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.deftu.bettergamma.BetterGamma;
 import dev.deftu.bettergamma.RealNightVision;
 import org.spongepowered.asm.mixin.Final;
@@ -7,8 +9,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Map;
 
@@ -27,6 +27,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 /**
  * Makes the client's own player report a hidden, never-ending night vision effect without adding one.
  * Anything that asks about night vision sees it, including shader packs, while servers can never clear it.
+ * A real night vision effect always wins, since only a missing one is replaced.
  */
 @Mixin(LivingEntity.class)
 public class NightVisionMixin implements RealNightVision {
@@ -43,20 +44,29 @@ public class NightVisionMixin implements RealNightVision {
     @Unique
     private static MobEffectInstance bettergamma$nightVision;
 
-    @Inject(method = "hasEffect", at = @At("HEAD"), cancellable = true)
-    private void bettergamma$hasNightVision(Holder<MobEffect> effect, CallbackInfoReturnable<Boolean> cir) {
-        if (effect == MobEffects.NIGHT_VISION && BetterGamma.hasVirtualNightVision(this)) cir.setReturnValue(true);
+    //? if >=26.1 {
+    @ModifyReturnValue(method = "hasEffect", at = @At("RETURN"))
+    private boolean bettergamma$hasNightVision(boolean original, @Local(argsOnly = true, name = "effect") Holder<MobEffect> effect) {
+    //?} else {
+    /*@ModifyReturnValue(method = "hasEffect", at = @At("RETURN"))
+    private boolean bettergamma$hasNightVision(boolean original, @Local(argsOnly = true) Holder<MobEffect> effect) {
+    *///?}
+        return original || effect == MobEffects.NIGHT_VISION && BetterGamma.hasVirtualNightVision(this);
     }
 
-    @Inject(method = "getEffect", at = @At("HEAD"), cancellable = true)
-    private void bettergamma$getNightVision(Holder<MobEffect> effect, CallbackInfoReturnable<MobEffectInstance> cir) {
-        if (effect == MobEffects.NIGHT_VISION && BetterGamma.hasVirtualNightVision(this)) {
-            if (bettergamma$nightVision == null) {
-                bettergamma$nightVision = new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
-            }
-
-            cir.setReturnValue(bettergamma$nightVision);
+    //? if >=26.1 {
+    @ModifyReturnValue(method = "getEffect", at = @At("RETURN"))
+    private MobEffectInstance bettergamma$getNightVision(MobEffectInstance original, @Local(argsOnly = true, name = "effect") Holder<MobEffect> effect) {
+    //?} else {
+    /*@ModifyReturnValue(method = "getEffect", at = @At("RETURN"))
+    private MobEffectInstance bettergamma$getNightVision(MobEffectInstance original, @Local(argsOnly = true) Holder<MobEffect> effect) {
+    *///?}
+        if (original != null || effect != MobEffects.NIGHT_VISION || !BetterGamma.hasVirtualNightVision(this)) return original;
+        if (bettergamma$nightVision == null) {
+            bettergamma$nightVision = new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
         }
+
+        return bettergamma$nightVision;
     }
     //?} else {
     /*@Shadow
@@ -71,25 +81,24 @@ public class NightVisionMixin implements RealNightVision {
     @Unique
     private static StatusEffectInstance bettergamma$nightVision;
 
-    @Inject(method = "hasStatusEffect(I)Z", at = @At("HEAD"), cancellable = true)
-    private void bettergamma$hasNightVisionId(int id, CallbackInfoReturnable<Boolean> cir) {
-        if (id == StatusEffect.NIGHTVISION.id && BetterGamma.hasVirtualNightVision(this)) cir.setReturnValue(true);
+    @ModifyReturnValue(method = "hasStatusEffect(I)Z", at = @At("RETURN"))
+    private boolean bettergamma$hasNightVisionId(boolean original, @Local(argsOnly = true) int id) {
+        return original || id == StatusEffect.NIGHTVISION.id && BetterGamma.hasVirtualNightVision(this);
     }
 
-    @Inject(method = "hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z", at = @At("HEAD"), cancellable = true)
-    private void bettergamma$hasNightVision(StatusEffect effect, CallbackInfoReturnable<Boolean> cir) {
-        if (effect == StatusEffect.NIGHTVISION && BetterGamma.hasVirtualNightVision(this)) cir.setReturnValue(true);
+    @ModifyReturnValue(method = "hasStatusEffect(Lnet/minecraft/entity/living/effect/StatusEffect;)Z", at = @At("RETURN"))
+    private boolean bettergamma$hasNightVision(boolean original, @Local(argsOnly = true) StatusEffect effect) {
+        return original || effect == StatusEffect.NIGHTVISION && BetterGamma.hasVirtualNightVision(this);
     }
 
-    @Inject(method = "getEffectInstance", at = @At("HEAD"), cancellable = true)
-    private void bettergamma$getNightVision(StatusEffect effect, CallbackInfoReturnable<StatusEffectInstance> cir) {
-        if (effect == StatusEffect.NIGHTVISION && BetterGamma.hasVirtualNightVision(this)) {
-            if (bettergamma$nightVision == null) {
-                bettergamma$nightVision = new StatusEffectInstance(StatusEffect.NIGHTVISION.id, Integer.MAX_VALUE, 0, false, false);
-            }
-
-            cir.setReturnValue(bettergamma$nightVision);
+    @ModifyReturnValue(method = "getEffectInstance", at = @At("RETURN"))
+    private StatusEffectInstance bettergamma$getNightVision(StatusEffectInstance original, @Local(argsOnly = true) StatusEffect effect) {
+        if (original != null || effect != StatusEffect.NIGHTVISION || !BetterGamma.hasVirtualNightVision(this)) return original;
+        if (bettergamma$nightVision == null) {
+            bettergamma$nightVision = new StatusEffectInstance(StatusEffect.NIGHTVISION.id, Integer.MAX_VALUE, 0, false, false);
         }
+
+        return bettergamma$nightVision;
     }
     *///?}
 }
