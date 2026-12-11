@@ -25,7 +25,7 @@ On 1.8.9, fullbright also skips the light recalculation the game does every time
 ---
 
 ## How do I use it?
-BetterGamma needs [OneConfig][oneconfig]. Press G to turn fullbright on or off, or change the key in the OneConfig menu along with how bright it gets.
+BetterGamma needs [OneConfig][oneconfig]. Press G or use BetterGamma's toggle in the OneConfig menu to turn fullbright on or off. It starts on in 1.8.9 and off in newer versions. You can change the key and how bright it gets in the same menu.
 
 You can also run `/bettergamma toggle`, or `/bettergamma brightness <0-1500>` to pick a brightness and turn it on. 100% matches the game's Bright setting.
 

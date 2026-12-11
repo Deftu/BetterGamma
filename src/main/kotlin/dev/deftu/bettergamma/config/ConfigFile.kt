@@ -1,5 +1,7 @@
 package dev.deftu.bettergamma.config
 
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
 import dev.deftu.bettergamma.BetterGamma
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Files
@@ -29,5 +31,22 @@ object ConfigFile {
 
         runCatching { Files.copy(shared, path) }
             .onFailure { BetterGamma.LOGGER.error("Couldn't copy the shared {} config", BetterGamma.NAME, it) }
+    }
+
+    /**
+     * Fullbright used to be its own switch under the mod toggle. It was only ever on when both were,
+     * so that's folded into the toggle before OneConfig reads the file and drops the old key.
+     */
+    fun foldFullbrightSwitch() {
+        if (!Files.isRegularFile(path)) return
+        runCatching {
+            val gson = GsonBuilder().setPrettyPrinting().create()
+            val json = gson.fromJson(Files.readAllLines(path).joinToString("\n"), JsonObject::class.java) ?: return
+            val fullbright = json.get("fullbright")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: return
+            val enabled = json.get("enabled")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: true
+            json.remove("fullbright")
+            json.addProperty("enabled", enabled && fullbright)
+            Files.write(path, gson.toJson(json).toByteArray())
+        }.onFailure { BetterGamma.LOGGER.error("Couldn't update the {} config", BetterGamma.NAME, it) }
     }
 }

@@ -28,7 +28,7 @@ object LegacyConfigMigration {
         fun bool(key: String) = values[key]?.toBooleanStrictOrNull() ?: false
 
         // Night vision was its own toggle in 1.x and is now part of fullbright
-        BetterGammaConfig.fullbright = bool("fullbright") || bool("night_vision")
+        BetterGammaConfig.enabled = bool("fullbright") || bool("night_vision")
         values["gamma"]?.toIntOrNull()?.let { BetterGammaConfig.brightness = it.coerceIn(0, BetterGamma.MAX_BRIGHTNESS).toFloat() }
         BetterGammaConfig.save()
         return true

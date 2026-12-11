@@ -4,27 +4,22 @@ import dev.deftu.bettergamma.BetterGamma
 import org.polyfrost.oneconfig.api.config.v1.KtConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
+//? if <1.9 {
+/*import org.polyfrost.oneconfig.internal.legacy.InputConstants
+*///?} else {
+import com.mojang.blaze3d.platform.InputConstants
+//?}
 
 //? if <1.9 {
-/*private const val KEY_G = 34
-private const val FULLBRIGHT_DEFAULT = true
+/*private const val ENABLED_DEFAULT = true
 *///?} else {
-private const val KEY_G = 71
-private const val FULLBRIGHT_DEFAULT = false
+private const val ENABLED_DEFAULT = false
 //?}
 
 object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.VISUALS, BetterGamma.ICON) {
     private const val GENERAL = "General"
 
-    var enabled by masterToggle()
-
-    var fullbright by switch(
-        name = "Fullbright",
-        def = FULLBRIGHT_DEFAULT,
-        description = "Lights up the world with your own brightness, and with a hidden night vision effect that shader packs react to. Your video settings and effects stay as they are.",
-        category = GENERAL,
-        subcategory = "Brightness",
-    )
+    var enabled by masterToggle(ENABLED_DEFAULT)
 
     var brightness by slider(
         name = "Brightness",
@@ -70,7 +65,7 @@ object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.
 
     var toggleFullbrightKey by keybind(
         name = "Toggle fullbright",
-        def = KeybindHelper.builder().key(KEY_G).action { pressed: Boolean -> if (pressed) BetterGamma.toggleFullbright(); true }.build(),
+        def = KeybindHelper.builder().key(InputConstants.KEY_G).action { pressed: Boolean -> if (pressed) BetterGamma.toggleFullbright(); true }.build(),
         description = "Turns fullbright on or off.",
         category = GENERAL,
         subcategory = "Keybinds",

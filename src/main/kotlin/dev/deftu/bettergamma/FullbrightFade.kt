@@ -24,7 +24,7 @@ object FullbrightFade {
         get() = progress >= 1f
 
     fun update() {
-        val target = if (BetterGammaConfig.enabled && BetterGammaConfig.fullbright) 1f else 0f
+        val target = if (BetterGammaConfig.enabled) 1f else 0f
         val now = System.nanoTime()
         // Fullbright saved as on should already be on at launch, not fade in
         progress = if (!BetterGammaConfig.smoothFade || lastUpdate == 0L) {

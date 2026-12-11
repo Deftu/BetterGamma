@@ -77,7 +77,7 @@ object ConfigImport {
     }
 
     private fun importPolyFullBright(json: JsonObject) {
-        json.bool("enable")?.let { BetterGammaConfig.fullbright = it }
+        json.bool("enable")?.let { BetterGammaConfig.enabled = it }
         // On 1.21.1 and newer the light level is the gamma it forces, so 15 matches 1500%
         json.number("lightLevel")?.let { BetterGammaConfig.brightness = percent(it.toDouble() * 100) }
     }
@@ -91,7 +91,7 @@ object ConfigImport {
         // Gamma Utils stores the gamma in use, so a value above the default means it was toggled on
         val current = gamma.number("value")?.toDouble()?.times(100)
         val nightVision = json.obj("nightVision")?.bool("enabled") ?: false
-        BetterGammaConfig.fullbright = (current != null && current > default + 0.5) || nightVision
+        BetterGammaConfig.enabled = (current != null && current > default + 0.5) || nightVision
 
         gamma.obj("transition")?.let { transition ->
             transition.bool("smoothTransition")?.let { BetterGammaConfig.smoothFade = it }

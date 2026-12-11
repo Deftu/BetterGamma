@@ -34,6 +34,7 @@ object BetterGamma : ClientModInitializer {
 
     override fun onInitializeClient() {
         ConfigFile.seed()
+        ConfigFile.foldFullbrightSwitch()
         val firstLaunch = ConfigImport.isFirstLaunch()
         BetterGammaConfig.preload()
         val migrated = LegacyConfigMigration.run()
@@ -71,14 +72,14 @@ object BetterGamma : ClientModInitializer {
     fun isFading(): Boolean = FullbrightFade.isFading
 
     fun toggleFullbright() {
-        BetterGammaConfig.fullbright = !BetterGammaConfig.fullbright
+        BetterGammaConfig.enabled = !BetterGammaConfig.enabled
         BetterGammaConfig.save()
-        notifyChange(if (BetterGammaConfig.fullbright) "Your video settings are left untouched." else "Back to your video settings.")
+        notifyChange(if (BetterGammaConfig.enabled) "Your video settings are left untouched." else "Back to your video settings.")
     }
 
     private fun setBrightness(percent: Int) {
         BetterGammaConfig.brightness = percent.toFloat()
-        BetterGammaConfig.fullbright = true
+        BetterGammaConfig.enabled = true
         BetterGammaConfig.save()
         notifyChange("Brightness set to $percent%.")
     }
@@ -110,12 +111,8 @@ object BetterGamma : ClientModInitializer {
 
     private fun notifyChange(message: String) {
         if (!BetterGammaConfig.notifyToggles) return
-        val title = "Fullbright ${if (BetterGammaConfig.fullbright) "on" else "off"}"
-        when {
-            !BetterGammaConfig.enabled -> Notifications.info(title, "$NAME is turned off, so this has no effect until you turn it back on.")
-            BetterGammaConfig.fullbright -> Notifications.success(title, message)
-            else -> Notifications.info(title, message)
-        }
+        val title = "Fullbright ${if (BetterGammaConfig.enabled) "on" else "off"}"
+        if (BetterGammaConfig.enabled) Notifications.success(title, message) else Notifications.info(title, message)
     }
 
     @OptIn(ExperimentalOneConfigUiApi::class)
