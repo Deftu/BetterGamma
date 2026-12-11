@@ -7,18 +7,20 @@ import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 
 //? if <1.9 {
 /*private const val KEY_G = 34
+private const val FULLBRIGHT_DEFAULT = true
 *///?} else {
 private const val KEY_G = 71
+private const val FULLBRIGHT_DEFAULT = false
 //?}
 
-object BetterGammaConfig : KtConfig("bettergamma.json", BetterGamma.NAME, Category.VISUALS, BetterGamma.ICON) {
+object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.VISUALS, BetterGamma.ICON) {
     private const val GENERAL = "General"
 
     var enabled by masterToggle()
 
     var fullbright by switch(
         name = "Fullbright",
-        def = false,
+        def = FULLBRIGHT_DEFAULT,
         description = "Lights up the world with your own brightness, and with a hidden night vision effect that shader packs react to. Your video settings and effects stay as they are.",
         category = GENERAL,
         subcategory = "Brightness",

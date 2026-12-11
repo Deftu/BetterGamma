@@ -2,6 +2,7 @@ package dev.deftu.bettergamma
 
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import dev.deftu.bettergamma.config.BetterGammaConfig
+import dev.deftu.bettergamma.config.ConfigFile
 import dev.deftu.bettergamma.config.ConfigImport
 import dev.deftu.bettergamma.config.LegacyConfigMigration
 import net.fabricmc.api.ClientModInitializer
@@ -32,6 +33,7 @@ object BetterGamma : ClientModInitializer {
     val LOGGER: Logger = LogManager.getLogger(NAME)
 
     override fun onInitializeClient() {
+        ConfigFile.seed()
         val firstLaunch = ConfigImport.isFirstLaunch()
         BetterGammaConfig.preload()
         val migrated = LegacyConfigMigration.run()

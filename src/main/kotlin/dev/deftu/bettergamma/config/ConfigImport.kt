@@ -36,7 +36,7 @@ object ConfigImport {
         get() = FabricLoader.getInstance().configDir
 
     /** Has to be checked before the config is loaded, since loading creates the file */
-    fun isFirstLaunch(): Boolean = !Files.exists(configDir.resolve("bettergamma.json"))
+    fun isFirstLaunch(): Boolean = !Files.exists(ConfigFile.path)
 
     /** Imports from the only other fullbright mod with settings, for players who haven't used BetterGamma before */
     fun importOnFirstLaunch() {
