@@ -13,6 +13,7 @@ import org.polyfrost.oneconfig.api.commands.v1.CommandManager
 import org.polyfrost.oneconfig.api.event.v1.EventDelay
 import org.polyfrost.oneconfig.api.event.v1.EventManager
 import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent
+import org.polyfrost.oneconfig.api.notifications.v1.NotificationAction
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
@@ -106,8 +107,14 @@ object BetterGamma : ClientModInitializer {
     }
 
     /** Sends a notification once the game is far enough along to show it */
-    fun notifyLater(title: String, message: String, type: NotificationType = NotificationType.INFO) {
-        EventDelay.tick(20) { Notifications.send(title, message, type) }
+    fun notifyLater(
+        title: String,
+        message: String,
+        type: NotificationType = NotificationType.INFO,
+        actions: List<NotificationAction> = emptyList(),
+    ) {
+        // A notification asking for a choice stays until it is answered or dismissed
+        EventDelay.tick(20) { Notifications.send(title, message, type, persistent = actions.isNotEmpty(), actions = actions) }
     }
 
     // Both mods change the same gamma, so whichever applies last wins and the other's settings seem broken
