@@ -3,7 +3,7 @@ package dev.deftu.bettergamma.config
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import dev.deftu.bettergamma.BetterGamma
-import net.fabricmc.loader.api.FabricLoader
+import org.polyfrost.oneconfig.api.config.v1.ConfigManager
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -20,13 +20,17 @@ object ConfigFile {
     const val NAME = SHARED
     //?}
 
+    /** OneConfig keeps configs in the active profile's folder, which is only `config` when no profile is open */
+    val folder: Path
+        get() = ConfigManager.active().folder
+
     val path: Path
-        get() = FabricLoader.getInstance().configDir.resolve(NAME)
+        get() = folder.resolve(NAME)
 
     /** Starts 1.8.9 from the shared config when it has none of its own, so existing settings carry over once */
     fun seed() {
         if (NAME == SHARED || Files.exists(path)) return
-        val shared = FabricLoader.getInstance().configDir.resolve(SHARED)
+        val shared = folder.resolve(SHARED)
         if (!Files.isRegularFile(shared)) return
 
         runCatching { Files.copy(shared, path) }

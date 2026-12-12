@@ -18,6 +18,10 @@ import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPages
+//? if >=1.9 {
+import net.minecraft.world.effect.MobEffects.NIGHT_VISION
+//?} else
+/*import net.minecraft.entity.living.effect.StatusEffect.NIGHTVISION as NIGHT_VISION*/
 //? if <1.9 {
 /*import dev.deftu.bettergamma.legacy.LegacyLight
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
@@ -65,11 +69,19 @@ object BetterGamma : ClientModInitializer {
     @JvmStatic
     fun nightVisionScale(entity: Any): Float? {
         if (entity !== Minecraft.getInstance().player || (entity as RealNightVision).`bettergamma$hasRealNightVision`()) return null
-        return FullbrightFade.value.takeIf { it > 0f }
+        val fade = FullbrightFade.value
+        if (fade <= 0f) return null
+        // Shader packs light the world from this rather than the lightmap, so it has to follow the brightness setting
+        return fade * (BetterGammaConfig.brightness / MAX_BRIGHTNESS)
     }
 
     @JvmStatic
     fun isFading(): Boolean = FullbrightFade.isFading
+
+    /** What [has] should be for the game's own rendering, which only counts a real night vision effect */
+    @JvmStatic
+    fun vanillaHasEffect(entity: Any, effect: Any, has: Boolean): Boolean =
+        has && (effect !== NIGHT_VISION || (entity as RealNightVision).`bettergamma$hasRealNightVision`())
 
     fun toggleFullbright() {
         BetterGammaConfig.enabled = !BetterGammaConfig.enabled

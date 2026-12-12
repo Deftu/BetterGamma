@@ -15,12 +15,17 @@ import com.mojang.blaze3d.platform.InputConstants
 
 /** Brings settings over from other fullbright mods. Their own config files are only ever read. */
 object ConfigImport {
-    enum class Source(val label: String, val modId: String, private val fileName: String) {
-        POLYFULLBRIGHT("PolyFullBright", "fullbright", "fullbright.json"),
-        GAMMA_UTILS("Gamma Utils", "gammautils", "gammautils.json");
+    enum class Source(val label: String, val modId: String, private val fileName: String, private val usesOneConfig: Boolean) {
+        POLYFULLBRIGHT("PolyFullBright", "fullbright", "fullbright.json", true),
+        GAMMA_UTILS("Gamma Utils", "gammautils", "gammautils.json", false);
 
+        // A OneConfig mod's settings follow the active profile, but may still be in config from before it was opened
         val file: Path
-            get() = configDir.resolve(fileName)
+            get() {
+                val root = configDir.resolve(fileName)
+                if (!usesOneConfig) return root
+                return ConfigFile.folder.resolve(fileName).takeIf(Files::isRegularFile) ?: root
+            }
 
         val isAvailable: Boolean
             get() = Files.isRegularFile(file)
@@ -113,11 +118,10 @@ object ConfigImport {
         val name = Files.readAllLines(options)
             .firstOrNull { it.startsWith("key_key.gammautils.gammaToggle:") }
             ?.substringAfter(':')
-            ?.takeIf { it.startsWith("key.keyboard.") }
             ?: return
 
         val key = runCatching { InputConstants.getKey(name) }.getOrNull() ?: return
-        if (key.value < 0) return
+        if (key == InputConstants.UNKNOWN || key.type == InputConstants.Type.MOUSE) return
         BetterGammaConfig.toggleFullbrightKey.keyCodes = intArrayOf(key.value)
         BetterGammaConfig.toggleFullbrightKey.mouseBtns = null
         //?}

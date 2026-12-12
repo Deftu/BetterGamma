@@ -16,9 +16,9 @@ Many fullbright mods crank your brightness setting past its limit. That value ge
 
 BetterGamma never changes the setting. It only changes the brightness the game uses while it lights the world, so your own slider stays exactly where you left it.
 
-Fullbright also gives you a hidden night vision effect that only your game sees. Shader packs that react to night vision light up with it, which plain brightness tweaks can't do. Servers can't clear it, and it never shows up in your effects.
+Shader packs are told you have night vision, so the ones that react to it light up too, which plain brightness tweaks can't do. The game itself keeps the plain fullbright look, and servers can't clear it.
 
-Turning fullbright on or off fades smoothly instead of snapping, and shader packs that react to night vision fade with it.
+Turning fullbright on or off fades smoothly instead of snapping, and shader packs fade with it.
 
 On 1.8.9, fullbright also skips the light recalculation the game does every time a block changes. That removes most of the stutter from building and mining, and BetterGamma fixes the light up when fullbright turns off. You can turn this off under Performance.
 
