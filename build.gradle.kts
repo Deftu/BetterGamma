@@ -4,12 +4,12 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("dev.kikugie.loom-back-compat")
-    id("org.jetbrains.kotlin.jvm") version "2.4.20"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
-    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT" apply false
-    id("ploceus") version "1.17.4" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
+    id("net.fabricmc.fabric-loom-remap") apply false
+    id("ploceus") version "1.17.9" apply false
     id("dev.deftu.gradle.bloom") version "0.2.0"
-    id("me.modmuss50.mod-publish-plugin") version "2.2.0"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 val isOrnithe = stonecutter.current.version == "1.8.9"
@@ -33,7 +33,7 @@ val modname: String = sc.properties["mod.name"]
 val modversion: String = sc.properties["mod.version"]
 val moddescription: String = sc.properties["mod.description"]
 val mcversion: String = sc.current.version
-val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraft") ?: mcversion
+val mcDependencyVersion: String = sc.properties.getOrNull("deps.minecraft") ?: mcversion
 val versionrange: String = sc.properties["mod.mc_compat"]
 val loaderversion: String = sc.properties["deps.fabric_loader"]
 val oneconfigversion: String = sc.properties["deps.oneconfig"]
@@ -83,7 +83,7 @@ dependencies {
     minecraft("com.mojang:minecraft:$mcDependencyVersion")
     if (isOrnithe) {
         mappings(ploceus!!.layeredMappings {
-            mappings("net.ornithemc:feather-gen2:$mcversion+build.${sc.properties["feather_build"] as String}:v2") {
+            mappings("net.ornithemc:feather-gen2:$mcversion+build.${sc.properties["feather_build"]}:v2") {
                 containsUnpick()
             }
         })

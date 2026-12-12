@@ -4,10 +4,10 @@ mod.group = "dev.deftu"
 mod.version = "2.3.2"
 mod.description = "Fullbright that leaves your video settings alone."
 
-deps.fabric_loader = "0.19.3"
-deps.oneconfig = "1.9.0"
+deps.fabric_loader = "0.20.1"
+deps.oneconfig = "1.11.2"
 
-loomx.loom_version = "1.19-SNAPSHOT"
+loomx.loom_version = "1.20.1"
 
 publish.modrinth = "GbTwnB48"
 publish.curseforge = "828667"
@@ -24,18 +24,22 @@ mod.mc_releases = ["1.21", "1.21.1"]
 ["1.21.4"]
 mod.mc_compat = "1.21.4"
 mod.mc_releases = ["1.21.4"]
+deps.oneconfig = "1.11.0"
 
 ["1.21.5"]
 mod.mc_compat = "1.21.5"
 mod.mc_releases = ["1.21.5"]
+deps.oneconfig = "1.11.0"
 
 ["1.21.8"]
 mod.mc_compat = "1.21.8"
 mod.mc_releases = ["1.21.8"]
+deps.oneconfig = "1.11.0"
 
 ["1.21.10"]
 mod.mc_compat = "1.21.10"
 mod.mc_releases = ["1.21.10"]
+deps.oneconfig = "1.11.0"
 
 ["1.21.11"]
 mod.mc_compat = "1.21.11"
@@ -56,4 +60,3 @@ mod.mc_releases = ["26.3"]
 ["26.4"]
 mod.mc_compat = "~26.4"
 mod.mc_releases = ["26.4"]
-deps.oneconfig = "1.11.2"
