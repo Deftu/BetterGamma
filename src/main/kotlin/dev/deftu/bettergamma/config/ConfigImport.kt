@@ -5,6 +5,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import dev.deftu.bettergamma.BetterGamma
 import net.fabricmc.loader.api.FabricLoader
+import org.polyfrost.oneconfig.api.notifications.v1.NotificationAction
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.math.abs
@@ -57,7 +58,8 @@ object ConfigImport {
 
             else -> BetterGamma.notifyLater(
                 "Settings found",
-                "Both ${sources.joinToString(" and ") { it.label }} have fullbright settings. Pick one to import in the ${BetterGamma.NAME} config.",
+                "${sources.joinToString(" and ") { it.label }} both left fullbright settings behind. Which should ${BetterGamma.NAME} import? You can also import later from the ${BetterGamma.NAME} config.",
+                actions = sources.map { source -> NotificationAction(source.label) { BetterGamma.importFrom(source) } },
             )
         }
     }
