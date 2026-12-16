@@ -34,7 +34,7 @@ public class BetterGammaMixinPlugin implements IMixinConfigPlugin {
     @Override
     public List<String> getMixins() {
         //? if <1.9 {
-        /*return Arrays.asList("LegacyLightMixin", "LegacyChunkLightMixin");
+        /*return Arrays.asList("LegacyLightMixin", "LegacyChunkLightMixin", "CeraLightmapMixin");
         *///?} else {
         return Collections.singletonList("FogNightVisionMixin");
         //?}
