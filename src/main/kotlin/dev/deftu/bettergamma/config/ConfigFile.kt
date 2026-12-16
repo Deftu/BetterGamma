@@ -27,14 +27,23 @@ object ConfigFile {
     val path: Path
         get() = folder.resolve(NAME)
 
+    private val gson = GsonBuilder().setPrettyPrinting().create()
+
+    private fun read(file: Path): JsonObject? =
+        gson.fromJson(Files.readAllLines(file).joinToString("\n"), JsonObject::class.java)
+
     /** Starts 1.8.9 from the shared config when it has none of its own, so existing settings carry over once */
     fun seed() {
         if (NAME == SHARED || Files.exists(path)) return
         val shared = folder.resolve(SHARED)
         if (!Files.isRegularFile(shared)) return
 
-        runCatching { Files.copy(shared, path) }
-            .onFailure { BetterGamma.LOGGER.error("Couldn't copy the shared {} config", BetterGamma.NAME, it) }
+        runCatching {
+            val json = read(shared) ?: return
+            json.remove("enabled")
+            json.remove("fullbright")
+            Files.write(path, gson.toJson(json).toByteArray())
+        }.onFailure { BetterGamma.LOGGER.error("Couldn't copy the shared {} config", BetterGamma.NAME, it) }
     }
 
     /**
@@ -44,8 +53,7 @@ object ConfigFile {
     fun foldFullbrightSwitch() {
         if (!Files.isRegularFile(path)) return
         runCatching {
-            val gson = GsonBuilder().setPrettyPrinting().create()
-            val json = gson.fromJson(Files.readAllLines(path).joinToString("\n"), JsonObject::class.java) ?: return
+            val json = read(path) ?: return
             val fullbright = json.get("fullbright")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: return
             val enabled = json.get("enabled")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: true
             json.remove("fullbright")
