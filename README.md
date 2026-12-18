@@ -34,7 +34,7 @@ If you used PolyFullBright or Gamma Utils before, BetterGamma brings your settin
 ---
 
 ## What versions does it support?
-Minecraft 1.21 to 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.1 to 26.4 on Fabric, and 1.8.9 on Ornithe.
+Minecraft 1.21 to 1.21.1, 1.21.11 and 26.1 to 26.4 on Fabric, and 1.8.9 on Ornithe.
 
 ---
 
