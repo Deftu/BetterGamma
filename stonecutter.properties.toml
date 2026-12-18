@@ -5,7 +5,7 @@ mod.version = "2.3.5"
 mod.description = "Fullbright that leaves your video settings alone."
 
 deps.fabric_loader = "0.20.1"
-deps.oneconfig = "1.11.2"
+deps.oneconfig = "1.12.1"
 
 loomx.loom_version = "1.20.1"
 
