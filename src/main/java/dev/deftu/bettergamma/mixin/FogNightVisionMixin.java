@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-//? if >=1.21.6 {
+//? if >=1.21.11 {
 import net.minecraft.client.renderer.fog.FogRenderer;
 //?} else {
 /*import net.minecraft.client.renderer.FogRenderer;
@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.fog.FogRenderer;
  */
 @Mixin(FogRenderer.class)
 public class FogNightVisionMixin {
-    //? if >=1.21.2 {
+    //? if >=1.21.11 {
     private static final String METHOD = "computeFogColor";
     //?} else {
     /*private static final String METHOD = "setupColor";
@@ -29,7 +29,7 @@ public class FogNightVisionMixin {
     private static final String HAS_EFFECT = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z";
 
     @WrapOperation(method = METHOD, at = @At(value = "INVOKE", target = HAS_EFFECT))
-    //? if >=1.21.6 {
+    //? if >=1.21.11 {
     private boolean bettergamma$onlyRealNightVision(LivingEntity entity, Holder<MobEffect> effect, Operation<Boolean> original) {
     //?} else
     /*private static boolean bettergamma$onlyRealNightVision(LivingEntity entity, Holder<MobEffect> effect, Operation<Boolean> original) {*/
