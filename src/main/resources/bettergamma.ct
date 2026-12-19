@@ -1,0 +1,2 @@
+classTweaker v1 official
+inject-interface net/minecraft/world/entity/LivingEntity dev/deftu/bettergamma/RealNightVision

@@ -23,6 +23,7 @@
             }
         ]
     },
+    "accessWidener": "bettergamma.ct",
     "mixins": [
         "bettergamma.mixins.json"
     ],
