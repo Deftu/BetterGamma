@@ -17,6 +17,7 @@ import org.polyfrost.oneconfig.api.notifications.v1.NotificationAction
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
+import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigDestination
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPages
 //? if >=1.9 {
@@ -29,8 +30,8 @@ import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
 *///?}
 
 object BetterGamma : ClientModInitializer {
-    const val NAME = "@MOD_NAME@"
-    const val ID = "@MOD_ID@"
+    const val NAME = "BetterGamma"
+    const val ID = "bettergamma"
     const val ICON = "/assets/bettergamma/bettergamma.svg"
     const val MAX_BRIGHTNESS = 1500
 
@@ -138,16 +139,35 @@ object BetterGamma : ClientModInitializer {
     private fun registerCommands() {
         CommandManager.register(
             CommandManager.literal(ID)
-                .executes { OneConfigUI.open(OneConfigPages.modConfig(BetterGammaConfig.id)); 1 }
-                .then(CommandManager.literal("toggle").executes { toggleFullbright(); 1 })
-                .then(CommandManager.literal("brightness")
-                    .then(CommandManager.argument("percent", IntegerArgumentType.integer(0, MAX_BRIGHTNESS)).executes { ctx ->
-                        setBrightness(IntegerArgumentType.getInteger(ctx, "percent"))
+                .executes {
+                    OneConfigUI.open(OneConfigDestination.ModConfig(OneConfigPages.modConfig(BetterGammaConfig.id)))
+                    1
+                }
+                .then(
+                    CommandManager.literal("toggle").executes {
+                        toggleFullbright()
                         1
-                    }))
-                .then(ConfigImport.Source.entries.fold(CommandManager.literal("import")) { node, source ->
-                    node.then(CommandManager.literal(source.commandName).executes { importFrom(source); 1 })
-                })
+                    }
+                )
+                .then(
+                    CommandManager.literal("brightness")
+                        .then(
+                            CommandManager.argument("percent", IntegerArgumentType.integer(0, MAX_BRIGHTNESS)).executes { ctx ->
+                                setBrightness(IntegerArgumentType.getInteger(ctx, "percent"))
+                                1
+                            }
+                        )
+                )
+                .then(
+                    ConfigImport.Source.entries.fold(CommandManager.literal("import")) { node, source ->
+                        node.then(
+                            CommandManager.literal(source.commandName).executes {
+                                importFrom(source)
+                                1
+                            }
+                        )
+                    }
+                )
         )
     }
 }

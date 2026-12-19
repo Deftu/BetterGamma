@@ -5,9 +5,9 @@ import dev.deftu.bettergamma.BetterGamma
 import dev.deftu.bettergamma.FullbrightFade
 import dev.deftu.bettergamma.config.BetterGammaConfig
 import net.minecraft.client.Minecraft
-import net.minecraft.util.math.BlockPos
+import net.minecraft.core.BlockPos
 import net.minecraft.world.LightType
-import net.minecraft.world.World
+import net.minecraft.world.level.Level
 
 /**
  * Skips the client's light recalculation while fullbright is fully on, since the lightmap hides the result anyway.
@@ -19,14 +19,14 @@ object LegacyLight {
 
     private val pendingSky = HashSet<Long>()
     private val pendingBlock = HashSet<Long>()
-    private var pendingWorld: World? = null
+    private var pendingWorld: Level? = null
     private var overflowed = false
 
     @JvmStatic
-    fun shouldSkip(world: World): Boolean = world.isClient && BetterGammaConfig.fasterBlockUpdates && FullbrightFade.isFullyOn
+    fun shouldSkip(world: Level): Boolean = world.isClient && BetterGammaConfig.fasterBlockUpdates && FullbrightFade.isFullyOn
 
     @JvmStatic
-    fun skip(world: World, type: LightType, pos: BlockPos) {
+    fun skip(world: Level, type: LightType, pos: BlockPos) {
         if (pendingWorld !== world) {
             clear()
             pendingWorld = world
@@ -42,7 +42,7 @@ object LegacyLight {
     }
 
     fun tick() {
-        val world = Minecraft.getInstance().world
+        val world = Minecraft.getInstance().level
         if (world == null || world !== pendingWorld) {
             clear()
             return
@@ -55,7 +55,7 @@ object LegacyLight {
         if (pendingSky.isEmpty() && pendingBlock.isEmpty()) clear()
     }
 
-    private fun replay(world: World, type: LightType, pending: MutableSet<Long>, budget: Int): Int {
+    private fun replay(world: Level, type: LightType, pending: MutableSet<Long>, budget: Int): Int {
         var left = budget
         val iterator = pending.iterator()
         while (left > 0 && iterator.hasNext()) {
