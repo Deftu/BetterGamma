@@ -65,7 +65,10 @@ object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.
 
     var toggleFullbrightKey by keybind(
         name = "Toggle fullbright",
-        def = KeybindHelper.builder().key(InputConstants.KEY_G).action { pressed: Boolean -> if (pressed) BetterGamma.toggleFullbright(); true }.build(),
+        def = KeybindHelper.builder().key(InputConstants.KEY_G).action { pressed: Boolean ->
+            if (pressed) BetterGamma.toggleFullbright()
+            true
+        }.build(),
         description = "Turns fullbright on or off.",
         category = GENERAL,
         subcategory = "Keybinds",
@@ -110,7 +113,10 @@ object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.
         hideIf(::fadeEasing) { !smoothFade }
         hideIf(::importPolyFullBright) { !ConfigImport.Source.POLYFULLBRIGHT.isAvailable }
         hideIf(::importGammaUtils) { !ConfigImport.Source.GAMMA_UTILS.isAvailable }
-        addCallback(::smoothFade) { refreshHidden(); false }
+        addCallback(::smoothFade) {
+            refreshHidden()
+            false
+        }
     }
 
     fun refreshHidden() {

@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=1.21.11 {
@@ -22,10 +23,13 @@ import net.minecraft.client.renderer.fog.FogRenderer;
 @Mixin(FogRenderer.class)
 public class FogNightVisionMixin {
     //? if >=1.21.11 {
+    @Unique
     private static final String METHOD = "computeFogColor";
     //?} else {
-    /*private static final String METHOD = "setupColor";
+    /*@Unique
+    private static final String METHOD = "setupColor";
     *///?}
+    @Unique
     private static final String HAS_EFFECT = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z";
 
     @WrapOperation(method = METHOD, at = @At(value = "INVOKE", target = HAS_EFFECT))

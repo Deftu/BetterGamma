@@ -3,7 +3,7 @@
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.deftu.bettergamma.legacy.LegacyLight;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.chunk.WorldChunk;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class LegacyChunkLightMixin {
     @Shadow
     @Final
-    private World world;
+    private Level world;
 
     @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/WorldChunk;lightGaps(Z)V"))
     private boolean bettergamma$deferSkyGaps(WorldChunk chunk, boolean onlyOne) {
