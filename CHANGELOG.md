@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-20
+
+### Changed
+
+- Now works with Fabric Loader 0.19.5 or newer. Minecraft 26.4 still needs 0.20.1.
+
 ## [2.4.0] - 2026-12-18
 
 ### Changed
