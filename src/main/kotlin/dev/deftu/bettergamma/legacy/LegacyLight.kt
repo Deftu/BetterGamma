@@ -6,7 +6,7 @@ import dev.deftu.bettergamma.FullbrightFade
 import dev.deftu.bettergamma.config.BetterGammaConfig
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
-import net.minecraft.world.LightType
+import net.minecraft.world.level.LightLayer
 import net.minecraft.world.level.Level
 
 /**
@@ -26,7 +26,7 @@ object LegacyLight {
     fun shouldSkip(world: Level): Boolean = world.isClient && BetterGammaConfig.fasterBlockUpdates && FullbrightFade.isFullyOn
 
     @JvmStatic
-    fun skip(world: Level, type: LightType, pos: BlockPos) {
+    fun skip(world: Level, type: LightLayer, pos: BlockPos) {
         if (pendingWorld !== world) {
             clear()
             pendingWorld = world
@@ -38,7 +38,7 @@ object LegacyLight {
             return
         }
 
-        (if (type == LightType.SKY) pendingSky else pendingBlock).add(pos.toLong())
+        (if (type == LightLayer.SKY) pendingSky else pendingBlock).add(pos.toLong())
     }
 
     fun tick() {
@@ -50,12 +50,12 @@ object LegacyLight {
 
         if (shouldSkip(world)) return
         var budget = REPLAYS_PER_TICK
-        budget = replay(world, LightType.SKY, pendingSky, budget)
-        replay(world, LightType.BLOCK, pendingBlock, budget)
+        budget = replay(world, LightLayer.SKY, pendingSky, budget)
+        replay(world, LightLayer.BLOCK, pendingBlock, budget)
         if (pendingSky.isEmpty() && pendingBlock.isEmpty()) clear()
     }
 
-    private fun replay(world: Level, type: LightType, pending: MutableSet<Long>, budget: Int): Int {
+    private fun replay(world: Level, type: LightLayer, pending: MutableSet<Long>, budget: Int): Int {
         var left = budget
         val iterator = pending.iterator()
         while (left > 0 && iterator.hasNext()) {

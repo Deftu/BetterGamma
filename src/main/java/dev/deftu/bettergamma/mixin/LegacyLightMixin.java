@@ -8,9 +8,9 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.deftu.bettergamma.legacy.LegacyLight;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.LightType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.At;
  ^/
 @Mixin(Level.class)
 public class LegacyLightMixin {
-    @WrapMethod(method = "updateLight(Lnet/minecraft/world/LightType;Lnet/minecraft/core/BlockPos;)Z")
-    private boolean bettergamma$skipLightUpdate(LightType type, BlockPos pos, Operation<Boolean> original) {
+    @WrapMethod(method = "updateLight(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;)Z")
+    private boolean bettergamma$skipLightUpdate(LightLayer type, BlockPos pos, Operation<Boolean> original) {
         Level world = (Level) (Object) this;
         if (!LegacyLight.shouldSkip(world)) return original.call(type, pos);
 
@@ -29,8 +29,8 @@ public class LegacyLightMixin {
     }
 
     // The slow sweep of chunk borders would queue thousands of replays a tick, and it resumes where it stopped once fullbright turns off
-    @WrapWithCondition(method = "tickAmbienceAndLight", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/chunk/WorldChunk;checkBorderLight()V"))
-    private boolean bettergamma$skipBorderLight(WorldChunk chunk) {
+    @WrapWithCondition(method = "tickAmbienceAndLight", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;checkBorderLight()V"))
+    private boolean bettergamma$skipBorderLight(LevelChunk chunk) {
         return !LegacyLight.shouldSkip((Level) (Object) this);
     }
 
