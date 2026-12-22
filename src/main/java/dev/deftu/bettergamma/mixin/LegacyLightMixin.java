@@ -4,7 +4,6 @@
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.deftu.bettergamma.legacy.LegacyLight;
 import net.minecraft.core.BlockPos;
@@ -13,19 +12,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /^*
  * Only added on 1.8.9, where the client recalculates light on the render thread every time a block changes.
  ^/
-@Mixin(Level.class)
+@Mixin(value = Level.class, priority = 1100)
 public class LegacyLightMixin {
-    @WrapMethod(method = "updateLight(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;)Z")
-    private boolean bettergamma$skipLightUpdate(LightLayer type, BlockPos pos, Operation<Boolean> original) {
+    @Inject(method = "updateLight(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
+    private void bettergamma$skipLightUpdate(LightLayer type, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         Level world = (Level) (Object) this;
-        if (!LegacyLight.shouldSkip(world)) return original.call(type, pos);
+        if (!LegacyLight.shouldSkip(world)) return;
 
         LegacyLight.skip(world, type, pos);
-        return true;
+        cir.setReturnValue(true);
     }
 
     // The slow sweep of chunk borders would queue thousands of replays a tick, and it resumes where it stopped once fullbright turns off
