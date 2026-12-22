@@ -3,6 +3,7 @@ package dev.deftu.bettergamma.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.deftu.bettergamma.BetterGamma;
 import dev.deftu.bettergamma.RealNightVision;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,7 +40,7 @@ public class NightVisionMixin implements RealNightVision {
     }
 
     @Unique
-    private static MobEffectInstance bettergamma$nightVision;
+    private static @Nullable MobEffectInstance bettergamma$nightVision;
 
     @ModifyReturnValue(method = "hasEffect", at = @At("RETURN"))
     private boolean bettergamma$hasNightVision(boolean original, Holder<MobEffect> effect) {
@@ -47,7 +48,7 @@ public class NightVisionMixin implements RealNightVision {
     }
 
     @ModifyReturnValue(method = "getEffect", at = @At("RETURN"))
-    private MobEffectInstance bettergamma$getNightVision(MobEffectInstance original, Holder<MobEffect> effect) {
+    private @Nullable MobEffectInstance bettergamma$getNightVision(@Nullable MobEffectInstance original, Holder<MobEffect> effect) {
         if (original != null || !MobEffects.NIGHT_VISION.equals(effect) || !BetterGamma.hasVirtualNightVision(this)) return original;
         if (bettergamma$nightVision == null) {
             bettergamma$nightVision = new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false, false);
@@ -66,7 +67,7 @@ public class NightVisionMixin implements RealNightVision {
     }
 
     @Unique
-    private static MobEffectInstance bettergamma$nightVision;
+    private static @Nullable MobEffectInstance bettergamma$nightVision;
 
     @ModifyReturnValue(method = "hasStatusEffect(I)Z", at = @At("RETURN"))
     private boolean bettergamma$hasNightVisionId(boolean original, int id) {
@@ -79,7 +80,7 @@ public class NightVisionMixin implements RealNightVision {
     }
 
     @ModifyReturnValue(method = "getEffectInstance", at = @At("RETURN"))
-    private MobEffectInstance bettergamma$getNightVision(MobEffectInstance original, StatusEffect effect) {
+    private @Nullable MobEffectInstance bettergamma$getNightVision(@Nullable MobEffectInstance original, StatusEffect effect) {
         if (original != null || !StatusEffect.NIGHTVISION.equals(effect) || !BetterGamma.hasVirtualNightVision(this)) return original;
         if (bettergamma$nightVision == null) {
             bettergamma$nightVision = new MobEffectInstance(StatusEffect.NIGHTVISION.id, Integer.MAX_VALUE, 0, false, false);
