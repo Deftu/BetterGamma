@@ -3,7 +3,9 @@ package dev.deftu.bettergamma.config
 import dev.deftu.bettergamma.BetterGamma
 import org.polyfrost.oneconfig.api.config.v1.KtConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
+import org.polyfrost.oneconfig.api.platform.v1.DesktopHelper
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
+import java.net.URI
 //? if <1.9 {
 /*import org.polyfrost.oneconfig.internal.legacy.InputConstants
 *///?} else {
@@ -18,6 +20,7 @@ private const val ENABLED_DEFAULT = false
 
 object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.VISUALS, BetterGamma.ICON) {
     private const val GENERAL = "General"
+    private const val SUPPORT = "Support"
 
     var enabled by masterToggle(ENABLED_DEFAULT)
 
@@ -107,6 +110,46 @@ object BetterGammaConfig : KtConfig(ConfigFile.NAME, BetterGamma.NAME, Category.
         category = GENERAL,
         subcategory = "Import settings",
     ) { BetterGamma.importFrom(ConfigImport.Source.GAMMA_UTILS) }
+
+    val openDiscord by button(
+        name = "Discord",
+        text = "Join",
+        description = "Get help or suggest features.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/discord")) }
+
+    val reportBug by button(
+        name = "Report a bug",
+        text = "Open",
+        description = "Open an issue on GitHub.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://github.com/Deftu/BetterGamma/issues")) }
+
+    val copyDebugInfo by button(
+        name = "Debug info",
+        text = "Copy",
+        description = "Copies your versions and mod list, so you can paste them into a bug report.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DebugInfo.copy() }
+
+    val openKofi by button(
+        name = "Ko-fi",
+        text = "Open",
+        description = "Leave a tip if you enjoy the mod.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/kofi")) }
+
+    val moreMods by button(
+        name = "More of my mods",
+        text = "Open",
+        description = "See my other mods on Modrinth.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/modrinth")) }
 
     init {
         hideIf(::fadeDuration) { !smoothFade }
